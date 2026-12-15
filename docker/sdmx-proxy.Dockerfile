@@ -15,7 +15,10 @@ RUN ./gradlew --no-daemon :sdmx-proxy:bootJar -x test
 ############################
 FROM amazoncorretto:25-alpine
 
-RUN apk update && apk upgrade && rm -rf /var/cache/apk/*
+# The version floors fail the build if the Alpine mirror lacks the fixed OpenSSL and BusyBox
+# packages, and they keep a cached upgrade layer from shipping older versions.
+RUN apk upgrade --no-cache \
+    && apk add --no-cache 'libcrypto3>=3.5.10-r0' 'libssl3>=3.5.10-r0' 'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32'
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup -H
 
 RUN mkdir -p /opt/app/sdmx-proxy
